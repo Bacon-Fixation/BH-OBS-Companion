@@ -2,6 +2,12 @@ name: Build Bacons Helper OBS Companion
 
 on:
   workflow_call:
+    inputs:
+      build_ref:
+        description: Branch, tag, or SHA to check out. Leave empty to use the triggering revision.
+        required: false
+        type: string
+        default: ''
   workflow_dispatch:
 
 permissions:
@@ -14,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.build_ref }}
 
       - name: Verify repository layout
         shell: pwsh
@@ -39,6 +47,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.build_ref }}
 
       - name: Install build dependencies
         run: |
@@ -72,6 +82,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.build_ref }}
 
       - name: Install Flatpak tooling
         run: |
