@@ -10,26 +10,24 @@ ninja --version
 pkg-config --version
 
 # Use the SDK installed on this system or passed in via CMAKE_PREFIX_PATH.
-cmake --preset ubuntu-x86_64 --fresh "$@"
+cmake --preset ubuntu-x86_64 --fresh "$@" -DBH_OBS_INSTALL_LAYOUT=BUNDLE
 
 cmake --build --preset ubuntu-x86_64 --parallel
 rm -rf dist/linux-x86_64
 mkdir -p dist
 cmake --install build_x86_64 --prefix "$root/dist/linux-x86_64"
 
-plugin="$(find "$root/dist/linux-x86_64" -type f -name 'bacons-helper.so' -print -quit)"
-if [[ -z "$plugin" ]]; then
-  find "$root/dist/linux-x86_64" -type f -print
-  echo 'Expected bacons-helper.so was not staged.' >&2
-  exit 1
-fi
+plugin="$root/dist/linux-x86_64/bacons-helper/bacons-helper.so"
+locale="$root/dist/linux-x86_64/bacons-helper/data/locale/en-US.ini"
+manifest="$root/dist/linux-x86_64/bacons-helper/data/manifest.json"
 
-locale="$(find "$root/dist/linux-x86_64" -type f -path '*/obs-plugins/bacons-helper/locale/en-US.ini' -print -quit)"
-if [[ -z "$locale" ]]; then
-  find "$root/dist/linux-x86_64" -type f -print
-  echo 'Expected en-US.ini was not staged.' >&2
-  exit 1
-fi
+for required_file in "$plugin" "$locale" "$manifest"; do
+  if [[ ! -f "$required_file" ]]; then
+    find "$root/dist/linux-x86_64" -type f -print
+    printf 'Expected bundle file was not staged: %s\n' "$required_file" >&2
+    exit 1
+  fi
+done
 
 # Show dynamic dependencies in CI so a bad link is obvious before packaging.
 linked_libraries="$(ldd "$plugin")"
